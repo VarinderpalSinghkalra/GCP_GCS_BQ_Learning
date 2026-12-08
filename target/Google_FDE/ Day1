@@ -1,0 +1,433 @@
+SQL – Day 01: Database Fundamentals and Basic SQL Queries
+
+Learning Track: Google Forward Deployed Engineer (FDE) Preparation
+Week: 01
+Day: 01
+Level: Beginner
+Focus: SQL Fundamentals, Database Concepts and Basic Queries
+Estimated Duration: 2 Hours
+
+⸻
+
+1. Learning Objectives
+
+By the end of this session, you should understand:
+
+* What SQL is and why it is used.
+* Database, DBMS and RDBMS concepts.
+* Tables, rows and columns.
+* Primary keys and foreign keys.
+* SQL command categories.
+* CREATE TABLE statement.
+* INSERT INTO statement.
+* SELECT statement.
+* SELECT DISTINCT statement.
+* Basic database operations.
+
+2. What is SQL?
+
+SQL stands for Structured Query Language.
+
+SQL is a standard language used to communicate with relational database management systems.
+
+It is used to:
+
+* Create database tables.
+* Insert records.
+* Retrieve information.
+* Update existing records.
+* Delete records.
+* Filter and aggregate data.
+* Manage database structures and permissions.
+
+Example
+
+SELECT *
+FROM employees;
+
+This query retrieves all columns and records from the employees table.
+
+3. Database Fundamentals
+
+What is a Database?
+
+A database is an organized collection of data that can be stored, accessed, managed and modified.
+
+Examples:
+
+* Employee database
+* Banking database
+* Healthcare database
+* Customer database
+* Financial transaction database
+
+DBMS vs RDBMS
+
+Feature	DBMS	RDBMS
+Meaning	Database Management System	Relational Database Management System
+Data storage	Various structures	Related tables
+Relationships	Not necessarily supported	Supported
+Constraints	Depends on system	Supports relational constraints
+Examples	File-based database systems	PostgreSQL, MySQL, SQL Server
+
+What is a Table?
+
+A table stores structured information in rows and columns.
+
+Example: employees
+
+employee_id	employee_name	department	salary
+101	Aman	Engineering	60000
+102	Rahul	Analytics	75000
+103	Simran	Engineering	55000
+104	Karan	Finance	90000
+105	Neha	Analytics	80000
+
+Important terminology:
+
+* Row: A single record.
+* Column: An individual attribute.
+* Table: Collection of related records.
+* Schema: Structure and organization of database objects.
+
+4. Primary Key and Foreign Key
+
+Primary Key
+
+A primary key uniquely identifies each record in a table.
+
+Characteristics:
+
+* Must contain unique values.
+* Cannot contain NULL values.
+* A table can have only one primary key constraint.
+* A primary key can consist of multiple columns (composite key).
+
+Example:
+
+CREATE TABLE employees (
+    employee_id INT PRIMARY KEY,
+    employee_name STRING,
+    department STRING,
+    salary NUMERIC
+);
+
+Here, employee_id uniquely identifies each employee.
+
+Foreign Key
+
+A foreign key establishes a relationship between tables by referencing a candidate key, typically a primary key, in another table.
+
+Example:
+
+CREATE TABLE departments (
+    department_id INT PRIMARY KEY,
+    department_name STRING
+);
+CREATE TABLE employees (
+    employee_id INT PRIMARY KEY,
+    employee_name STRING,
+    department_id INT,
+    FOREIGN KEY (department_id)
+        REFERENCES departments(department_id)
+);
+
+Relationship:
+
+Employees → Departments
+
+Many employees can belong to one department.
+
+5. SQL Command Categories
+
+SQL commands are commonly divided into five categories.
+
+A. DDL – Data Definition Language
+
+Used to define and modify database structures.
+
+Command	Purpose
+CREATE	Creates database objects
+ALTER	Modifies existing objects
+DROP	Removes database objects
+TRUNCATE	Removes all records from a table
+
+Example:
+
+CREATE TABLE departments (
+    department_id INT,
+    department_name STRING
+);
+
+B. DML – Data Manipulation Language
+
+Used to modify table records.
+
+Command	Purpose
+INSERT	Adds records
+UPDATE	Modifies records
+DELETE	Deletes records
+
+Example:
+
+INSERT INTO employees
+VALUES (106, 'Arjun', 'Engineering', 70000);
+
+C. DQL – Data Query Language
+
+Used to retrieve information.
+
+Command	Purpose
+SELECT	Retrieves records
+
+Example:
+
+SELECT *
+FROM employees;
+
+D. DCL – Data Control Language
+
+Used to manage access permissions.
+
+Command	Purpose
+GRANT	Gives permissions
+REVOKE	Removes permissions
+
+E. TCL – Transaction Control Language
+
+Used to manage transactions.
+
+Command	Purpose
+COMMIT	Saves transaction changes
+ROLLBACK	Reverts uncommitted changes
+SAVEPOINT	Creates a transaction savepoint
+
+Note: Transaction support and exact command behavior depend on the database platform.
+
+6. CREATE TABLE
+
+CREATE TABLE creates a new table in a database.
+
+Syntax:
+
+CREATE TABLE table_name (
+    column1 datatype,
+    column2 datatype,
+    column3 datatype
+);
+
+Example:
+
+CREATE TABLE employees (
+    employee_id INT,
+    employee_name STRING,
+    department STRING,
+    salary NUMERIC
+);
+
+Common SQL Data Types
+
+Data Type	Purpose
+INT / INTEGER	Whole numbers
+FLOAT	Floating-point numbers
+NUMERIC	Decimal numbers
+STRING / VARCHAR	Text
+DATE	Date values
+TIMESTAMP	Date and time
+BOOLEAN	TRUE or FALSE
+
+Data types vary across SQL platforms. STRING is supported in BigQuery, while VARCHAR is common in PostgreSQL and SQL Server.
+
+7. INSERT INTO
+
+INSERT INTO adds records to a table.
+
+Syntax:
+
+INSERT INTO table_name
+(column1, column2, column3)
+VALUES
+(value1, value2, value3);
+
+Example:
+
+INSERT INTO employees
+(employee_id, employee_name, department, salary)
+VALUES
+(101, 'Aman', 'Engineering', 60000);
+
+Insert multiple records:
+
+INSERT INTO employees
+VALUES
+(102, 'Rahul', 'Analytics', 75000),
+(103, 'Simran', 'Engineering', 55000),
+(104, 'Karan', 'Finance', 90000);
+
+Best practice: Specify column names explicitly when inserting records.
+
+8. SELECT Statement
+
+SELECT retrieves information from a table.
+
+Retrieve all columns:
+
+SELECT *
+FROM employees;
+
+Retrieve specific columns:
+
+SELECT employee_name, salary
+FROM employees;
+
+Retrieve one column:
+
+SELECT employee_name
+FROM employees;
+
+Important Points
+
+* SELECT * retrieves all columns.
+* SELECT column_name retrieves selected columns.
+* FROM identifies the source table.
+
+Avoid SELECT * in production queries when only specific columns are needed.
+
+9. SELECT DISTINCT
+
+DISTINCT returns unique values by removing duplicate combinations from the result.
+
+Example:
+
+SELECT DISTINCT department
+FROM employees;
+
+Expected output:
+
+department
+
+Engineering
+
+Analytics
+
+Finance
+
+Multiple columns:
+
+SELECT DISTINCT department, salary
+FROM employees;
+
+Important: DISTINCT applies to the complete combination of selected columns.
+
+10. Practical SQL Assignment
+
+Use the employee table created above.
+
+Exercise 1: Retrieve all employees
+
+SELECT *
+FROM employees;
+
+Exercise 2: Retrieve employee names
+
+SELECT employee_name
+FROM employees;
+
+Exercise 3: Retrieve employee names and salaries
+
+SELECT employee_name, salary
+FROM employees;
+
+Exercise 4: Retrieve unique departments
+
+SELECT DISTINCT department
+FROM employees;
+
+Exercise 5: Insert a new employee
+
+INSERT INTO employees
+VALUES (105, 'Neha', 'Analytics', 80000);
+
+Exercise 6: Create a departments table
+
+CREATE TABLE departments (
+    department_id INT,
+    department_name STRING
+);
+
+Exercise 7: Retrieve employee IDs and departments
+
+SELECT employee_id, department
+FROM employees;
+
+11. Google FDE Interview Questions
+
+Prepare the following questions:
+
+1. What is SQL?
+2. What is the difference between DBMS and RDBMS?
+3. What is a primary key?
+4. What is a foreign key?
+5. Can a primary key contain NULL values?
+6. What is the difference between DELETE, DROP and TRUNCATE?
+7. What is the difference between DDL and DML?
+8. What is the difference between SELECT and SELECT DISTINCT?
+9. Can a table have multiple primary key columns?
+10. What are SQL constraints?
+11. What is a composite primary key?
+12. What is database normalization?
+
+12. Best Practices
+
+* Use meaningful table and column names.
+* Define primary keys wherever appropriate.
+* Use explicit column names in INSERT statements.
+* Avoid SELECT * in production queries.
+* Understand data types before creating tables.
+* Use appropriate constraints.
+* Write readable SQL queries.
+* Test queries with sample records.
+
+13. Key Takeaways
+
+By completing Day 1, you should be able to:
+
+* Explain SQL and relational databases.
+* Understand tables, rows and columns.
+* Differentiate primary keys and foreign keys.
+* Identify SQL command categories.
+* Create database tables.
+* Insert records.
+* Retrieve records using SELECT.
+* Retrieve unique records using DISTINCT.
+
+⸻
+
+14. Next Learning Session
+
+Day 02 – SQL Filtering and Sorting
+
+Topics:
+
+1. WHERE clause
+2. AND operator
+3. OR operator
+4. NOT operator
+5. IN and NOT IN
+6. BETWEEN
+7. LIKE
+8. IS NULL and IS NOT NULL
+9. ORDER BY
+10. LIMIT
+
+Target: Write SQL queries to filter and sort enterprise employee datasets.
+
+⸻
+
+Repository: google-fde-preparation-2027
+
+File: 03-sql/week-01/day-01.md
+
+Learning Principle: Understand the concept → Write the query → Execute it → Analyze the output → Solve interview problems.
+
+End of Day 1 Notes.
