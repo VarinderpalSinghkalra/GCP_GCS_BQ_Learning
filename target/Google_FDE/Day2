@@ -1,0 +1,462 @@
+SQL Day 02 – Practice Questions with Answers
+
+Track: Google Forward Deployed Engineer (FDE)
+Week: 01 | Day: 02
+Topic: Filtering, Conditions and Sorting
+SQL Platform: BigQuery Standard SQL
+Difficulty: Beginner to Intermediate
+
+⸻
+
+1. Sample Dataset
+
+Use the following employee table for all exercises.
+
+CREATE OR REPLACE TABLE employees (
+    employee_id INT64,
+    employee_name STRING,
+    department STRING,
+    salary NUMERIC,
+    city STRING
+);
+INSERT INTO employees VALUES
+(101, 'Aman', 'Engineering', 60000, 'Delhi'),
+(102, 'Rahul', 'Analytics', 75000, 'Mumbai'),
+(103, 'Simran', 'Engineering', 55000, 'Delhi'),
+(104, 'Karan', 'Finance', 90000, 'Pune'),
+(105, 'Neha', 'Analytics', 80000, 'Mumbai'),
+(106, 'Arjun', 'Finance', 45000, 'Delhi'),
+(107, 'Priya', 'Engineering', 95000, 'Bangalore'),
+(108, 'Rohit', 'Analytics', 50000, 'Pune'),
+(109, 'Anjali', NULL, 65000, 'Delhi'),
+(110, 'Manish', 'Finance', 70000, NULL);
+
+2. Beginner-Level Questions
+
+Q1. Retrieve all employee records.
+
+Answer:
+
+SELECT *
+FROM employees;
+
+Q2. Retrieve employees working in Engineering.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE department = 'Engineering';
+
+Q3. Find employees earning more than 60,000.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE salary > 60000;
+
+Q4. Find employees from Delhi.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE city = 'Delhi';
+
+Q5. Find employees earning less than 50,000.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE salary < 50000;
+
+Q6. Find employees whose salary is equal to 75,000.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE salary = 75000;
+
+Q7. Find employees who are not working in Finance.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE department != 'Finance';
+
+Note: This excludes records where department is NULL.
+
+Q8. Retrieve only employee names and salaries.
+
+Answer:
+
+SELECT employee_name, salary
+FROM employees;
+
+3. Intermediate-Level Questions
+
+Q9. Find employees working in Engineering with salary greater than 60,000.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE department = 'Engineering'
+AND salary > 60000;
+
+Q10. Find employees working in Engineering or Finance.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE department = 'Engineering'
+OR department = 'Finance';
+
+Q11. Find employees from Delhi or Mumbai.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE city IN ('Delhi', 'Mumbai');
+
+Q12. Find employees who are not from Delhi or Mumbai.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE city NOT IN ('Delhi', 'Mumbai');
+
+Q13. Find employees earning between 50,000 and 80,000.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE salary BETWEEN 50000 AND 80000;
+
+BETWEEN includes both boundary values.
+
+Q14. Find employees whose names start with A.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE employee_name LIKE 'A%';
+
+Q15. Find employees whose names end with a.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE employee_name LIKE '%a';
+
+Q16. Find employees whose names contain ‘an’.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE employee_name LIKE '%an%';
+
+Q17. Find employees whose names contain exactly five characters.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE employee_name LIKE '_____';
+
+Q18. Find employees whose department is NULL.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE department IS NULL;
+
+Q19. Find employees whose city is not NULL.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE city IS NOT NULL;
+
+Q20. Find employees earning between 60,000 and 90,000 who belong to Analytics or Finance.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE salary BETWEEN 60000 AND 90000
+AND department IN ('Analytics', 'Finance');
+
+4. Sorting and Filtering Questions
+
+Q21. Sort employees by salary in ascending order.
+
+Answer:
+
+SELECT *
+FROM employees
+ORDER BY salary ASC;
+
+Q22. Sort employees by salary in descending order.
+
+Answer:
+
+SELECT *
+FROM employees
+ORDER BY salary DESC;
+
+Q23. Find the top three highest-paid employees.
+
+Answer:
+
+SELECT *
+FROM employees
+ORDER BY salary DESC
+LIMIT 3;
+
+Q24. Find the lowest-paid employee.
+
+Answer:
+
+SELECT *
+FROM employees
+ORDER BY salary ASC
+LIMIT 1;
+
+Q25. Sort employees by department and then salary descending.
+
+Answer:
+
+SELECT *
+FROM employees
+ORDER BY department ASC, salary DESC;
+
+Q26. Find the second-highest salary.
+
+Answer:
+
+SELECT DISTINCT salary
+FROM employees
+ORDER BY salary DESC
+LIMIT 1 OFFSET 1;
+
+This returns the second-highest distinct salary, not necessarily the second employee.
+
+Q27. Find the top two highest-paid employees in Engineering.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE department = 'Engineering'
+ORDER BY salary DESC
+LIMIT 2;
+
+5. Advanced Logical Conditions
+
+Q28. Find employees from Delhi who earn more than 50,000 but are not in Engineering.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE city = 'Delhi'
+AND salary > 50000
+AND department != 'Engineering';
+
+Q29. Find employees who belong to Finance or Analytics and earn more than 70,000.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE department IN ('Finance', 'Analytics')
+AND salary > 70000;
+
+Q30. Find employees who are either from Delhi with salary above 60,000 OR from Mumbai with salary above 75,000.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE (city = 'Delhi' AND salary > 60000)
+OR (city = 'Mumbai' AND salary > 75000);
+
+Parentheses help control the logical evaluation of combined AND and OR conditions.
+
+Q31. Find employees who do not belong to Engineering or Finance.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE department NOT IN ('Engineering', 'Finance');
+
+Note: This excludes NULL departments too.
+
+Q32. Find employees whose names start with A and end with n.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE employee_name LIKE 'A%n';
+
+Q33. Find employees whose salary is not between 50,000 and 80,000.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE salary NOT BETWEEN 50000 AND 80000;
+
+Q34. Find employees who have missing city or department values.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE city IS NULL
+OR department IS NULL;
+
+Q35. Find the top three highest-paid employees from Delhi or Pune.
+
+Answer:
+
+SELECT *
+FROM employees
+WHERE city IN ('Delhi', 'Pune')
+ORDER BY salary DESC
+LIMIT 3;
+
+6. Important Google FDE Interview Questions
+
+Q36. What is the difference between WHERE and HAVING?
+
+Answer:
+
+WHERE filters individual records before aggregation.
+
+HAVING filters grouped records after GROUP BY.
+
+Q37. What is the difference between IN and EXISTS?
+
+Answer:
+
+* IN compares a value against a list or subquery result.
+* EXISTS checks whether a subquery returns at least one row.
+
+Q38. What is the difference between LIKE and REGEXP_CONTAINS?
+
+Answer:
+
+LIKE matches patterns using % and _.
+
+REGEXP_CONTAINS in BigQuery checks whether a string contains a pattern matching a regular expression.
+
+Example:
+
+SELECT *
+FROM employees
+WHERE REGEXP_CONTAINS(employee_name, r'^A.*n$');
+
+Q39. What is the difference between LIMIT and OFFSET?
+
+Answer:
+
+LIMIT restricts how many records are returned.
+
+OFFSET skips a specified number of records before returning results.
+
+Example:
+
+SELECT *
+FROM employees
+ORDER BY salary DESC
+LIMIT 5 OFFSET 2;
+
+Q40. What is the logical difference between AND and OR?
+
+Answer:
+
+AND returns TRUE only when all conditions are TRUE.
+
+OR returns TRUE when at least one condition is TRUE.
+
+Q41. What happens when we compare NULL using = NULL?
+
+Answer:
+
+The comparison evaluates to UNKNOWN rather than TRUE. Use IS NULL to identify NULL values.
+
+Q42. Why should we use parentheses in complex WHERE conditions?
+
+Answer:
+
+Parentheses explicitly control the order in which logical conditions are evaluated and prevent unexpected results when combining AND and OR.
+
+7. Expected Results – Important Queries
+
+Question	Expected result
+Q2 Engineering employees	Aman, Simran, Priya
+Q3 Salary above 60,000	Rahul, Karan, Neha, Priya, Anjali, Manish
+Q11 Delhi or Mumbai	Aman, Rahul, Simran, Neha, Arjun, Anjali
+Q13 Salary 50,000–80,000	Aman, Rahul, Simran, Neha, Rohit, Anjali, Manish
+Q18 Department NULL	Anjali
+Q19 City NOT NULL	All except Manish
+Q23 Top 3 salaries	Priya, Karan, Neha
+Q26 Second-highest distinct salary	90,000
+
+8. Day 2 Self-Assessment
+
+Before moving to Day 3, you should be able to:
+
+* Explain WHERE, AND, OR and NOT.
+* Apply IN and NOT IN.
+* Filter records using BETWEEN.
+* Perform pattern matching using LIKE.
+* Handle NULL values.
+* Sort data using ORDER BY.
+* Retrieve top records using LIMIT.
+* Solve combined-condition problems.
+* Explain query behavior in an interview.
+
+9. Next Session – SQL Day 03
+
+Topic: SQL Functions
+
+1. COUNT()
+2. SUM()
+3. AVG()
+4. MIN()
+5. MAX()
+6. UPPER() and LOWER()
+7. LENGTH()
+8. CONCAT()
+9. SUBSTR()
+10. ROUND()
+11. COALESCE()
+12. Practical SQL problems with answers.
+
+⸻
+
+GitHub Repository: google-fde-preparation-2027/03-sql/week-01/day-02-practice-questions.md
+
+Commit Message:
+
+Add SQL Day 2 practice questions with 42 answers
+
+End of Day 02 Practice Material.
