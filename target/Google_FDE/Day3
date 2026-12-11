@@ -1,0 +1,639 @@
+SQL Day 03 – SQL Functions (Complete Notes & Interview Preparation)
+
+Learning Track: Google Forward Deployed Engineer (FDE)
+Week: 01
+Day: 03
+Level: Beginner to Intermediate
+SQL Platform: Google BigQuery (Standard SQL)
+Estimated Duration: 2–2.5 Hours
+
+⸻
+
+1. Learning Objectives
+
+By the end of this session, you should understand:
+
+* Aggregate functions
+* COUNT(), SUM(), AVG(), MIN(), MAX()
+* String functions
+* UPPER(), LOWER(), LENGTH()
+* CONCAT(), SUBSTR(), TRIM()
+* REPLACE() and SPLIT()
+* Numeric functions
+* ROUND(), CEIL(), FLOOR(), ABS()
+* NULL handling functions
+* COALESCE(), IFNULL(), NULLIF()
+* Practical SQL queries
+* Interview questions and answers
+
+⸻
+
+2. Sample Dataset
+
+Use the following dataset throughout this session.
+
+CREATE OR REPLACE TABLE employees (
+    employee_id INT64,
+    employee_name STRING,
+    department STRING,
+    salary NUMERIC,
+    city STRING
+);
+INSERT INTO employees VALUES
+(101, 'Aman', 'Engineering', 60000, 'Delhi'),
+(102, 'Rahul', 'Analytics', 75000, 'Mumbai'),
+(103, 'Simran', 'Engineering', 55000, 'Delhi'),
+(104, 'Karan', 'Finance', 90000, 'Pune'),
+(105, 'Neha', 'Analytics', 80000, 'Mumbai'),
+(106, 'Arjun', 'Finance', 45000, 'Delhi'),
+(107, 'Priya', 'Engineering', 95000, 'Bangalore'),
+(108, 'Rohit', 'Analytics', 50000, 'Pune'),
+(109, 'Anjali', NULL, 65000, 'Delhi'),
+(110, 'Manish', 'Finance', 70000, NULL);
+
+3. Aggregate Functions
+
+Aggregate functions perform calculations on multiple rows and return a summarized result.
+
+3.1 COUNT()
+
+Counts records or non-NULL values.
+
+Syntax:
+
+SELECT COUNT(*)
+FROM table_name;
+
+Example 1: Count all employees
+
+SELECT COUNT(*) AS total_employees
+FROM employees;
+
+Expected result: 10
+
+Example 2: Count non-NULL departments
+
+SELECT COUNT(department) AS department_count
+FROM employees;
+
+Expected result: 9
+
+Example 3: Count unique departments
+
+SELECT COUNT(DISTINCT department) AS unique_departments
+FROM employees;
+
+Expected result: 3
+
+Important differences
+
+Expression	Description
+COUNT(*)	Counts all rows
+COUNT(column)	Counts non-NULL values
+COUNT(DISTINCT column)	Counts unique non-NULL values
+
+3.2 SUM()
+
+Calculates the sum of numerical values.
+
+SELECT SUM(salary) AS total_salary
+FROM employees;
+
+Expected result: 685000
+
+3.3 AVG()
+
+Calculates the average of numerical values.
+
+SELECT AVG(salary) AS average_salary
+FROM employees;
+
+Expected result: 68500
+
+Note: AVG ignores NULL values.
+
+3.4 MIN() and MAX()
+
+MIN returns the smallest value.
+
+MAX returns the largest value.
+
+SELECT
+    MIN(salary) AS minimum_salary,
+    MAX(salary) AS maximum_salary
+FROM employees;
+
+Expected result:
+
+Minimum Salary	Maximum Salary
+45000	95000
+
+3.5 Combined Aggregate Functions
+
+SELECT
+    COUNT(*) AS total_employees,
+    SUM(salary) AS total_salary,
+    AVG(salary) AS average_salary,
+    MIN(salary) AS minimum_salary,
+    MAX(salary) AS maximum_salary
+FROM employees;
+
+⸻
+
+4. String Functions
+
+String functions manipulate and transform text data.
+
+4.1 UPPER()
+
+Converts text into uppercase.
+
+SELECT UPPER(employee_name) AS employee_name
+FROM employees;
+
+Example: Aman → AMAN
+
+4.2 LOWER()
+
+Converts text into lowercase.
+
+SELECT LOWER(employee_name) AS employee_name
+FROM employees;
+
+Example: RAHUL → rahul
+
+4.3 LENGTH()
+
+Returns the number of Unicode characters in a BigQuery STRING.
+
+SELECT
+    employee_name,
+    LENGTH(employee_name) AS name_length
+FROM employees;
+
+Example: Aman → 4
+
+4.4 CONCAT()
+
+Combines multiple strings.
+
+SELECT
+    CONCAT(
+        employee_name,
+        ' - ',
+        COALESCE(department, 'Unknown')
+    ) AS employee_details
+FROM employees;
+
+Example: Aman - Engineering
+
+Note: In BigQuery, CONCAT returns NULL if any argument is NULL.
+
+4.5 SUBSTR()
+
+Extracts a portion of a string.
+
+Syntax:
+
+SUBSTR(value, position, length)
+
+Example:
+
+SELECT SUBSTR('GoogleCloud', 1, 6);
+
+Output: Google
+
+4.6 TRIM()
+
+Removes leading and trailing whitespace.
+
+SELECT TRIM('   Google Cloud   ') AS cleaned_text;
+
+Output: Google Cloud
+
+Related functions:
+
+SELECT
+    LTRIM('   Google'),
+    RTRIM('Google   ');
+
+4.7 REPLACE()
+
+Replaces a substring with another string.
+
+SELECT REPLACE(
+    'Google Cloud Platform',
+    'Platform',
+    'GCP'
+);
+
+Output: Google Cloud GCP
+
+4.8 SPLIT()
+
+Splits a string into an array using a delimiter.
+
+SELECT SPLIT(
+    'Engineering,Analytics,Finance',
+    ','
+);
+
+Output:
+
+["Engineering", "Analytics", "Finance"]
+
+⸻
+
+5. Numeric Functions
+
+5.1 ROUND()
+
+Rounds a number to the specified decimal places.
+
+SELECT ROUND(125.678, 2);
+
+Output: 125.68
+
+5.2 CEIL()
+
+Returns the smallest integer greater than or equal to the number.
+
+SELECT CEIL(12.3);
+
+Output: 13
+
+5.3 FLOOR()
+
+Returns the largest integer less than or equal to the number.
+
+SELECT FLOOR(12.9);
+
+Output: 12
+
+5.4 ABS()
+
+Returns the absolute value.
+
+SELECT ABS(-150);
+
+Output: 150
+
+⸻
+
+6. NULL Handling Functions
+
+6.1 COALESCE()
+
+Returns the first non-NULL expression.
+
+SELECT
+    employee_name,
+    COALESCE(department, 'Not Assigned') AS department
+FROM employees;
+
+Anjali’s department will display as Not Assigned.
+
+6.2 IFNULL()
+
+Replaces a NULL value with an alternative value.
+
+SELECT
+    employee_name,
+    IFNULL(department, 'Unknown') AS department
+FROM employees;
+
+6.3 NULLIF()
+
+Returns NULL when two expressions are equal.
+
+SELECT NULLIF(100, 100);
+
+Output: NULL
+
+Practical example:
+
+Prevent division by zero.
+
+SELECT
+    revenue / NULLIF(quantity, 0) AS unit_price
+FROM sales;
+
+⸻
+
+7. Practical SQL Questions with Answers
+
+Q1. Count total employees.
+
+SELECT COUNT(*) AS total_employees
+FROM employees;
+
+Answer: 10
+
+Q2. Find total salary.
+
+SELECT SUM(salary) AS total_salary
+FROM employees;
+
+Answer: 685000
+
+Q3. Find average salary.
+
+SELECT AVG(salary) AS average_salary
+FROM employees;
+
+Answer: 68500
+
+Q4. Find maximum and minimum salaries.
+
+SELECT
+    MAX(salary) AS highest_salary,
+    MIN(salary) AS lowest_salary
+FROM employees;
+
+Answer: 95000 and 45000.
+
+Q5. Count employees in each department.
+
+SELECT
+    department,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY department;
+
+Expected output:
+
+Department	Employee Count
+Engineering	3
+Analytics	3
+Finance	3
+NULL	1
+
+Q6. Convert employee names into uppercase.
+
+SELECT UPPER(employee_name)
+FROM employees;
+
+Q7. Convert employee names into lowercase.
+
+SELECT LOWER(employee_name)
+FROM employees;
+
+Q8. Find employees whose names contain more than four characters.
+
+SELECT *
+FROM employees
+WHERE LENGTH(employee_name) > 4;
+
+Q9. Display employee name and department together.
+
+SELECT
+    CONCAT(
+        employee_name,
+        ' - ',
+        COALESCE(department, 'Unknown')
+    ) AS employee_details
+FROM employees;
+
+Q10. Replace NULL departments with Unassigned.
+
+SELECT
+    employee_name,
+    COALESCE(department, 'Unassigned') AS department
+FROM employees;
+
+Q11. Find average salary rounded to two decimal places.
+
+SELECT ROUND(AVG(salary), 2) AS average_salary
+FROM employees;
+
+Q12. Count unique departments.
+
+SELECT COUNT(DISTINCT department) AS unique_departments
+FROM employees;
+
+Answer: 3
+
+Q13. Find total salary by department.
+
+SELECT
+    department,
+    SUM(salary) AS total_salary
+FROM employees
+GROUP BY department;
+
+Q14. Find employees whose names start with A and convert them to uppercase.
+
+SELECT UPPER(employee_name) AS employee_name
+FROM employees
+WHERE employee_name LIKE 'A%';
+
+Q15. Calculate average salary for employees from Delhi.
+
+SELECT AVG(salary) AS average_salary
+FROM employees
+WHERE city = 'Delhi';
+
+Answer: 56250
+
+⸻
+
+8. Advanced SQL Practice Questions
+
+Q1. Find the department with the highest total salary.
+
+SELECT
+    department,
+    SUM(salary) AS total_salary
+FROM employees
+WHERE department IS NOT NULL
+GROUP BY department
+ORDER BY total_salary DESC
+LIMIT 1;
+
+Answer: Engineering – 210000
+
+Q2. Find the department with the highest average salary.
+
+SELECT
+    department,
+    AVG(salary) AS average_salary
+FROM employees
+WHERE department IS NOT NULL
+GROUP BY department
+ORDER BY average_salary DESC
+LIMIT 1;
+
+Answer: Engineering – 70000
+
+Q3. Find departments having more than two employees.
+
+SELECT
+    department,
+    COUNT(*) AS employee_count
+FROM employees
+WHERE department IS NOT NULL
+GROUP BY department
+HAVING COUNT(*) > 2;
+
+Answer: Engineering, Analytics and Finance.
+
+Q4. Find employees earning above the overall average salary.
+
+SELECT *
+FROM employees
+WHERE salary > (
+    SELECT AVG(salary)
+    FROM employees
+);
+
+Q5. Find the difference between the highest and lowest salary.
+
+SELECT
+    MAX(salary) - MIN(salary) AS salary_difference
+FROM employees;
+
+Answer: 50000
+
+⸻
+
+9. Google FDE Interview Questions and Answers
+
+Q1. What is the difference between COUNT(*) and COUNT(column)?
+
+COUNT(*) counts all records.
+
+COUNT(column) counts only non-NULL values.
+
+Q2. Does AVG() consider NULL values?
+
+No. AVG ignores NULL values.
+
+Q3. What is the difference between aggregate and scalar functions?
+
+Aggregate functions operate on multiple rows and return summarized results.
+
+Scalar functions return a value for each input row.
+
+Q4. Can aggregate functions be used without GROUP BY?
+
+Yes. They calculate a result across the qualifying rows and return a single result.
+
+Q5. What is COUNT(DISTINCT column)?
+
+It counts unique non-NULL values.
+
+Q6. Difference between COALESCE and IFNULL?
+
+COALESCE supports multiple expressions and returns the first non-NULL expression.
+
+IFNULL accepts two expressions and replaces the first when it is NULL.
+
+Q7. What is NULLIF?
+
+It returns NULL when two expressions are equal.
+
+Q8. What is CONCAT?
+
+It combines multiple strings into one string.
+
+Q9. What happens if CONCAT receives NULL in BigQuery?
+
+The result is NULL if any argument is NULL.
+
+Q10. What is the difference between SUM and AVG?
+
+SUM calculates the total, while AVG calculates the arithmetic mean of non-NULL values.
+
+Q11. What is the difference between MIN and MAX?
+
+MIN returns the smallest value, while MAX returns the largest value.
+
+Q12. Can aggregate functions be nested?
+
+Direct nesting of aggregate functions at the same query level is generally not allowed. Use a subquery or CTE for multiple aggregation stages.
+
+Q13. What is ROUND()?
+
+ROUND() rounds a numerical value to the specified decimal precision.
+
+Q14. What is TRIM()?
+
+TRIM() removes leading and trailing whitespace or specified characters.
+
+Q15. What is SPLIT()?
+
+SPLIT() divides a string into an array using a delimiter.
+
+⸻
+
+10. Important Interview Revision Table
+
+Function	Purpose
+COUNT()	Count records
+SUM()	Calculate total
+AVG()	Calculate average
+MIN()	Find minimum
+MAX()	Find maximum
+UPPER()	Convert to uppercase
+LOWER()	Convert to lowercase
+LENGTH()	Count string characters
+CONCAT()	Combine strings
+SUBSTR()	Extract part of string
+TRIM()	Remove surrounding whitespace
+REPLACE()	Replace text
+SPLIT()	Convert string into array
+ROUND()	Round numbers
+CEIL()	Round upward
+FLOOR()	Round downward
+ABS()	Absolute value
+COALESCE()	First non-NULL value
+IFNULL()	Replace NULL
+NULLIF()	Return NULL when equal
+
+⸻
+
+11. Day 03 Completion Checklist
+
+* [ ]	Understand aggregate functions.
+* [ ]	Practise COUNT, SUM, AVG, MIN and MAX.
+* [ ]	Understand string functions.
+* [ ]	Practise UPPER, LOWER, LENGTH and CONCAT.
+* [ ]	Learn SUBSTR, TRIM, REPLACE and SPLIT.
+* [ ]	Understand numeric functions.
+* [ ]	Practise COALESCE, IFNULL and NULLIF.
+* [ ]	Complete all practical questions.
+* [ ]	Solve advanced SQL questions.
+* [ ]	Revise interview questions.
+
+⸻
+
+12. Next Session – Day 04
+
+Topic: GROUP BY and HAVING
+
+Topics to cover:
+
+1. GROUP BY fundamentals.
+2. GROUP BY with multiple columns.
+3. HAVING clause.
+4. WHERE vs HAVING.
+5. Aggregate functions with GROUP BY.
+6. Filtering aggregated results.
+7. Department-wise reporting.
+8. Revenue and salary analysis.
+9. Business reporting scenarios.
+10. Interview questions with answers.
+
+⸻
+
+GitHub Repository: google-fde-preparation-2027/03-sql/week-01/day-03.md
+
+Suggested Commit Message:
+
+Add SQL Day 3 functions notes and interview preparation
+
+Learning Method:
+
+Understand → Write → Execute → Validate → Explain.
+
+End of SQL Day 03 Notes.
