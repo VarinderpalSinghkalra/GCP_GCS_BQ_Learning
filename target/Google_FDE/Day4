@@ -1,0 +1,499 @@
+SQL Week 1 – Day 4: GROUP BY and HAVING
+
+1. Learning Objectives
+
+By the end of this session, you should understand:
+
+* GROUP BY clause
+* HAVING clause
+* Difference between WHERE and HAVING
+* Grouping by multiple columns
+* Aggregate functions with GROUP BY
+* Filtering grouped records
+* Business reporting scenarios
+* Common SQL interview questions
+
+⸻
+
+2. Understanding GROUP BY
+
+GROUP BY is used to group rows that have the same values in one or more columns.
+
+It is commonly used with aggregate functions such as:
+
+* COUNT()
+* SUM()
+* AVG()
+* MIN()
+* MAX()
+
+Syntax
+
+SELECT column_name, aggregate_function(column_name)
+FROM table_name
+GROUP BY column_name;
+
+Example 1: Count employees by department
+
+SELECT
+    department,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY department;
+
+Expected output:
+
+department	employee_count
+Engineering	3
+Analytics	3
+Finance	3
+NULL	1
+
+Explanation: Employees are grouped by department, and COUNT(*) calculates the number of records in each group.
+
+⸻
+
+3. GROUP BY with SUM()
+
+Calculate total salary by department.
+
+SELECT
+    department,
+    SUM(salary) AS total_salary
+FROM employees
+GROUP BY department;
+
+Expected output:
+
+department	total_salary
+Engineering	210000
+Analytics	205000
+Finance	205000
+NULL	65000
+
+Business use case: Calculate total payroll expenditure for each department.
+
+⸻
+
+4. GROUP BY with AVG()
+
+Calculate average salary by department.
+
+SELECT
+    department,
+    AVG(salary) AS average_salary
+FROM employees
+GROUP BY department;
+
+Expected output:
+
+department	average_salary
+Engineering	70000
+Analytics	68333.33
+Finance	68333.33
+NULL	65000
+
+Business use case: Compare salary distribution across departments.
+
+⸻
+
+5. GROUP BY with Multiple Columns
+
+You can group records using more than one column.
+
+Example: Count employees by department and city
+
+SELECT
+    department,
+    city,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY
+    department,
+    city;
+
+This creates a separate group for each unique department-city combination.
+
+Business use case: Analyze employee distribution across departments and office locations.
+
+⸻
+
+6. Understanding HAVING
+
+HAVING filters grouped results after aggregation.
+
+Syntax
+
+SELECT
+    column_name,
+    aggregate_function(column_name)
+FROM table_name
+GROUP BY column_name
+HAVING aggregate_condition;
+
+Example 1: Departments having more than two employees
+
+SELECT
+    department,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY department
+HAVING COUNT(*) > 2;
+
+Expected output:
+
+department	employee_count
+Engineering	3
+Analytics	3
+Finance	3
+
+The NULL department group is excluded because it contains only one employee.
+
+Example 2: Departments with average salary greater than 65000
+
+SELECT
+    department,
+    AVG(salary) AS average_salary
+FROM employees
+GROUP BY department
+HAVING AVG(salary) > 65000;
+
+Expected output:
+
+department	average_salary
+Engineering	70000
+Analytics	68333.33
+Finance	68333.33
+
+⸻
+
+7. WHERE vs HAVING
+
+This is one of the most frequently asked SQL interview questions.
+
+WHERE	HAVING
+Filters individual rows	Filters grouped results
+Applied before GROUP BY	Applied after GROUP BY
+Normally used with row-level conditions	Commonly used with aggregate conditions
+Cannot directly filter using an aggregate function at the same query level	Can filter using aggregate functions
+
+Example: WHERE and HAVING together
+
+Find departments where employees earn more than 50000 and the department has at least two qualifying employees.
+
+SELECT
+    department,
+    COUNT(*) AS employee_count,
+    AVG(salary) AS average_salary
+FROM employees
+WHERE salary > 50000
+GROUP BY department
+HAVING COUNT(*) >= 2;
+
+Execution concept:
+
+1. FROM – Read the source table.
+2. WHERE – Filter individual records.
+3. GROUP BY – Create groups.
+4. HAVING – Filter groups.
+5. SELECT – Return selected columns and calculations.
+6. ORDER BY – Sort the output.
+7. LIMIT – Restrict the number of returned rows.
+
+⸻
+
+8. GROUP BY with ORDER BY
+
+Find departments ranked by total salary in descending order.
+
+SELECT
+    department,
+    SUM(salary) AS total_salary
+FROM employees
+GROUP BY department
+ORDER BY total_salary DESC;
+
+This helps identify departments with the highest total salary expenditure.
+
+⸻
+
+9. GROUP BY with DISTINCT
+
+Both can return unique values, but their purposes differ.
+
+DISTINCT
+
+SELECT DISTINCT department
+FROM employees;
+
+Returns unique department values.
+
+GROUP BY
+
+SELECT
+    department,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY department;
+
+Groups records and enables aggregate calculations.
+
+⸻
+
+10. Practical SQL Exercises with Answers
+
+Question 1
+
+Find the total number of employees in each department.
+
+SELECT
+    department,
+    COUNT(*) AS total_employees
+FROM employees
+GROUP BY department;
+
+Question 2
+
+Find the total salary paid by each department.
+
+SELECT
+    department,
+    SUM(salary) AS total_salary
+FROM employees
+GROUP BY department;
+
+Question 3
+
+Find departments with more than two employees.
+
+SELECT
+    department,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY department
+HAVING COUNT(*) > 2;
+
+Question 4
+
+Find departments with average salary above 60000, excluding NULL departments.
+
+SELECT
+    department,
+    AVG(salary) AS average_salary
+FROM employees
+WHERE department IS NOT NULL
+GROUP BY department
+HAVING AVG(salary) > 60000;
+
+Question 5
+
+Find the highest salary in each department.
+
+SELECT
+    department,
+    MAX(salary) AS highest_salary
+FROM employees
+GROUP BY department;
+
+Question 6
+
+Find departments where total salary exceeds 200000.
+
+SELECT
+    department,
+    SUM(salary) AS total_salary
+FROM employees
+GROUP BY department
+HAVING SUM(salary) > 200000;
+
+Expected departments: Engineering, Analytics and Finance.
+
+Question 7
+
+Find the number of employees in each city.
+
+SELECT
+    city,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY city;
+
+Question 8
+
+Find the average salary for each department and city combination.
+
+SELECT
+    department,
+    city,
+    AVG(salary) AS average_salary
+FROM employees
+GROUP BY department, city;
+
+Question 9
+
+Find departments with at least two employees and average salary greater than 65000.
+
+SELECT
+    department,
+    COUNT(*) AS employee_count,
+    AVG(salary) AS average_salary
+FROM employees
+WHERE department IS NOT NULL
+GROUP BY department
+HAVING
+    COUNT(*) >= 2
+    AND AVG(salary) > 65000;
+
+Question 10
+
+Find the top two departments based on total salary.
+
+SELECT
+    department,
+    SUM(salary) AS total_salary
+FROM employees
+WHERE department IS NOT NULL
+GROUP BY department
+ORDER BY total_salary DESC
+LIMIT 2;
+
+⸻
+
+11. SQL Interview Questions and Answers
+
+Q1. What is GROUP BY?
+
+GROUP BY combines rows with matching values into groups. It is commonly used with aggregate functions to calculate metrics for each group.
+
+Q2. What is HAVING?
+
+HAVING filters records after GROUP BY and is commonly used to filter aggregate results.
+
+Q3. What is the difference between WHERE and HAVING?
+
+WHERE filters rows before aggregation, while HAVING filters groups after aggregation.
+
+Q4. Can we use WHERE and HAVING in the same query?
+
+Yes. WHERE filters source records, and HAVING filters the resulting groups.
+
+Q5. Can GROUP BY work without aggregate functions?
+
+Yes. It can return unique combinations of grouped columns, although SELECT DISTINCT is often simpler for that purpose.
+
+Q6. Can we group by multiple columns?
+
+Yes. For example:
+
+SELECT department, city, COUNT(*)
+FROM employees
+GROUP BY department, city;
+
+Q7. Can we use aggregate functions in WHERE?
+
+Not directly at the same query level. Use HAVING for aggregate conditions.
+
+Q8. What happens when a GROUP BY column contains NULL?
+
+Rows with NULL in that grouping column are grouped together into one NULL group.
+
+Q9. Can we use aliases in HAVING in BigQuery?
+
+BigQuery supports SELECT aliases in HAVING when the alias is unambiguous. For clarity, using the aggregate expression directly is also valid.
+
+Q10. What is the difference between COUNT(*) and COUNT(column_name)?
+
+COUNT(*) counts all rows. COUNT(column_name) counts only rows where that column is not NULL.
+
+Q11. Can we use ORDER BY with GROUP BY?
+
+Yes. ORDER BY sorts the aggregated output.
+
+Q12. What is the logical execution order of a SQL query?
+
+A useful simplified order is:
+
+FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.
+
+⸻
+
+12. Real-World Data Engineering Use Cases
+
+GROUP BY and HAVING are essential for:
+
+1. Data quality validation – Count records by source system.
+2. Healthcare analytics – Calculate encounters by facility.
+3. Financial reporting – Calculate revenue by payor.
+4. ETL validation – Compare record counts between Bronze and Silver.
+5. KPI reporting – Calculate daily transaction totals.
+6. Anomaly detection – Identify groups with unexpected record volumes.
+
+Example: Bronze vs Silver record count
+
+SELECT
+    source_system,
+    load_date,
+    COUNT(*) AS record_count
+FROM `project_id.dataset_id.bronze_table`
+GROUP BY
+    source_system,
+    load_date
+HAVING COUNT(*) = 0;
+
+Note: This query cannot return groups that have no records at all. To identify missing groups, compare against an expected source/date list using a LEFT JOIN.
+
+Example: Identify duplicate business keys
+
+SELECT
+    patient_account_number,
+    COUNT(*) AS duplicate_count
+FROM `project_id.dataset_id.encounter_table`
+GROUP BY patient_account_number
+HAVING COUNT(*) > 1;
+
+This identifies keys appearing more than once. Handle NULL keys separately if they should not be considered duplicates.
+
+⸻
+
+13. Day 4 Assessment
+
+Try solving these without looking at the answers:
+
+1. Find the number of employees in each department.
+2. Find the total salary for each city.
+3. Find departments with average salary above 70000.
+4. Find departments having at least three employees.
+5. Find the top department by total salary.
+6. Find the number of employees grouped by department and city.
+7. Find departments where maximum salary is above 80000.
+8. Explain WHERE vs HAVING with an example.
+9. Find duplicate employee names.
+10. Explain why GROUP BY is useful in ETL validation.
+
+⸻
+
+14. Completion Checklist
+
+* [ ]	Understand GROUP BY
+* [ ]	Understand HAVING
+* [ ]	Understand WHERE vs HAVING
+* [ ]	Practice aggregate functions with GROUP BY
+* [ ]	Practice grouping by multiple columns
+* [ ]	Solve all 10 exercises
+* [ ]	Review interview questions
+* [ ]	Run queries in BigQuery
+
+15. Next Topic – Day 5
+
+SQL Joins
+
+* INNER JOIN
+* LEFT JOIN
+* RIGHT JOIN
+* FULL OUTER JOIN
+* CROSS JOIN
+* SELF JOIN
+* JOIN vs UNION
+* Practical data engineering join scenarios
+
+Target: Be comfortable joining multiple tables and validating data across source and target systems.
