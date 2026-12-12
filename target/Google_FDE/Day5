@@ -1,0 +1,534 @@
+SQL Week 1 – Day 5: SQL JOINS
+
+1. Learning Objectives
+
+By the end of this session, you should understand:
+
+* What are SQL Joins?
+* INNER JOIN
+* LEFT JOIN
+* RIGHT JOIN
+* FULL OUTER JOIN
+* CROSS JOIN
+* SELF JOIN
+* JOIN vs UNION
+* Multiple table joins
+* Handling NULL values in joins
+* Real-world data engineering scenarios
+
+⸻
+
+2. What is a SQL JOIN?
+
+A JOIN combines records from two or more tables based on a related column.
+
+Example:
+
+Employees table
+
+employee_id	employee_name	department_id
+101	Aman	10
+102	Rahul	20
+103	Simran	10
+104	Karan	30
+105	Neha	40
+
+Departments table
+
+department_id	department_name
+10	Engineering
+20	Analytics
+30	Finance
+50	HR
+
+The common column is department_id.
+
+We can use this column to combine employee information with department information.
+
+⸻
+
+3. INNER JOIN
+
+INNER JOIN returns only matching records from both tables.
+
+Syntax
+
+SELECT columns
+FROM table1
+INNER JOIN table2
+ON table1.column = table2.column;
+
+Example
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    d.department_name
+FROM employees e
+INNER JOIN departments d
+    ON e.department_id = d.department_id;
+
+Expected output:
+
+employee_id	employee_name	department_name
+101	Aman	Engineering
+102	Rahul	Analytics
+103	Simran	Engineering
+104	Karan	Finance
+
+Explanation: Neha is excluded because department_id 40 does not exist in the departments table.
+
+HR is also excluded because there are no matching employees.
+
+Use case: Retrieve employees who have a valid department mapping.
+
+⸻
+
+4. LEFT JOIN (LEFT OUTER JOIN)
+
+LEFT JOIN returns:
+
+* All records from the left table.
+* Matching records from the right table.
+* NULL values when there is no match.
+
+Example
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    d.department_name
+FROM employees e
+LEFT JOIN departments d
+    ON e.department_id = d.department_id;
+
+Expected output:
+
+employee_id	employee_name	department_name
+101	Aman	Engineering
+102	Rahul	Analytics
+103	Simran	Engineering
+104	Karan	Finance
+105	Neha	NULL
+
+Explanation: All employees are returned, including Neha, who has no matching department.
+
+Use case: Identify employees with missing department mappings.
+
+⸻
+
+5. RIGHT JOIN (RIGHT OUTER JOIN)
+
+RIGHT JOIN returns:
+
+* All records from the right table.
+* Matching records from the left table.
+* NULL values for unmatched left-side columns.
+
+Example
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    d.department_name
+FROM employees e
+RIGHT JOIN departments d
+    ON e.department_id = d.department_id;
+
+Expected output:
+
+employee_id	employee_name	department_name
+101	Aman	Engineering
+102	Rahul	Analytics
+103	Simran	Engineering
+104	Karan	Finance
+NULL	NULL	HR
+
+Explanation: HR appears because RIGHT JOIN preserves all records from the departments table.
+
+⸻
+
+6. FULL OUTER JOIN
+
+FULL OUTER JOIN returns:
+
+* Matching records from both tables.
+* Unmatched records from the left table.
+* Unmatched records from the right table.
+
+Example
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    d.department_name
+FROM employees e
+FULL OUTER JOIN departments d
+    ON e.department_id = d.department_id;
+
+Expected output:
+
+employee_id	employee_name	department_name
+101	Aman	Engineering
+102	Rahul	Analytics
+103	Simran	Engineering
+104	Karan	Finance
+105	Neha	NULL
+NULL	NULL	HR
+
+Use case: Compare two datasets and identify matched and unmatched records.
+
+⸻
+
+7. CROSS JOIN
+
+CROSS JOIN returns the Cartesian product of two tables.
+
+Every row from the first table is combined with every row from the second table.
+
+Example
+
+SELECT
+    e.employee_name,
+    d.department_name
+FROM employees e
+CROSS JOIN departments d;
+
+If employees contains 5 records and departments contains 4 records:
+
+Total output rows = 5 × 4 = 20.
+
+Use case: Generate combinations, such as products across regions or dates across business categories.
+
+Be careful: CROSS JOIN can generate very large datasets.
+
+⸻
+
+8. SELF JOIN
+
+A SELF JOIN joins a table with itself.
+
+Example: Employee and manager relationships.
+
+Employee hierarchy table
+
+employee_id	employee_name	manager_id
+101	Aman	NULL
+102	Rahul	101
+103	Simran	101
+104	Karan	102
+
+Query
+
+SELECT
+    e.employee_name AS employee,
+    m.employee_name AS manager
+FROM employee_hierarchy e
+LEFT JOIN employee_hierarchy m
+    ON e.manager_id = m.employee_id;
+
+Expected output:
+
+employee	manager
+Aman	NULL
+Rahul	Aman
+Simran	Aman
+Karan	Rahul
+
+Use case: Employee-manager hierarchy, organizational structures and parent-child relationships.
+
+⸻
+
+9. JOIN Types – Quick Comparison
+
+JOIN	What it returns
+INNER JOIN	Matching records only
+LEFT JOIN	All left records and matching right records
+RIGHT JOIN	All right records and matching left records
+FULL OUTER JOIN	All records from both tables
+CROSS JOIN	Every possible combination
+SELF JOIN	A table joined with itself
+
+⸻
+
+10. Find Unmatched Records Using LEFT JOIN
+
+This is particularly important in data engineering.
+
+Find employees without a matching department
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    e.department_id
+FROM employees e
+LEFT JOIN departments d
+    ON e.department_id = d.department_id
+WHERE d.department_id IS NULL;
+
+Expected result: Neha.
+
+Find departments without employees
+
+SELECT
+    d.department_id,
+    d.department_name
+FROM departments d
+LEFT JOIN employees e
+    ON d.department_id = e.department_id
+WHERE e.employee_id IS NULL;
+
+Expected result: HR.
+
+These are common reconciliation and data quality checks.
+
+⸻
+
+11. JOIN vs UNION
+
+These concepts are different.
+
+JOIN
+
+Combines columns from multiple tables using a relationship.
+
+SELECT
+    e.employee_name,
+    d.department_name
+FROM employees e
+INNER JOIN departments d
+    ON e.department_id = d.department_id;
+
+UNION ALL
+
+Combines rows from multiple compatible SELECT statements.
+
+SELECT employee_id, employee_name
+FROM employees_source_a
+UNION ALL
+SELECT employee_id, employee_name
+FROM employees_source_b;
+
+Difference
+
+JOIN	UNION
+Combines columns horizontally	Combines rows vertically
+Uses a join condition	Does not require a join condition
+Can return more columns	Requires compatible column counts and types
+Can produce duplicate rows	UNION ALL retains duplicates
+INNER, LEFT, RIGHT, FULL, etc.	UNION and UNION ALL
+
+In BigQuery, UNION DISTINCT removes duplicate rows, while UNION ALL retains them.
+
+⸻
+
+12. Joining More Than Two Tables
+
+You can join multiple tables in a single query.
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    d.department_name,
+    l.location_name
+FROM employees e
+INNER JOIN departments d
+    ON e.department_id = d.department_id
+INNER JOIN locations l
+    ON d.location_id = l.location_id;
+
+Important: Make sure each join condition uses the correct business key. Incorrect joins can multiply records and produce inaccurate metrics.
+
+⸻
+
+13. Handling NULL Values in JOINs
+
+Consider:
+
+SELECT *
+FROM employees e
+LEFT JOIN departments d
+    ON e.department_id = d.department_id;
+
+If e.department_id is NULL, it will not match a NULL d.department_id using the equality operator.
+
+In BigQuery, you can use NULL-safe comparison:
+
+SELECT *
+FROM employees e
+FULL OUTER JOIN departments d
+    ON e.department_id IS NOT DISTINCT FROM d.department_id;
+
+Use NULL-safe matching only when NULL-to-NULL matching is meaningful for the business logic.
+
+⸻
+
+14. Real-World Data Engineering Scenarios
+
+Scenario 1: Bronze vs Silver reconciliation
+
+Identify records available in Bronze but missing in Silver.
+
+SELECT
+    b.business_key
+FROM `project.dataset.bronze_table` b
+LEFT JOIN `project.dataset.silver_table` s
+    ON b.business_key = s.business_key
+WHERE s.business_key IS NULL;
+
+Scenario 2: Find duplicate records
+
+SELECT
+    business_key,
+    COUNT(*) AS record_count
+FROM `project.dataset.source_table`
+GROUP BY business_key
+HAVING COUNT(*) > 1;
+
+Scenario 3: Compare source and target values
+
+SELECT
+    s.business_key,
+    s.amount AS source_amount,
+    t.amount AS target_amount
+FROM `project.dataset.source_table` s
+INNER JOIN `project.dataset.target_table` t
+    ON s.business_key = t.business_key
+WHERE s.amount IS DISTINCT FROM t.amount;
+
+Scenario 4: Identify records missing from target
+
+SELECT
+    s.business_key
+FROM `project.dataset.source_table` s
+LEFT JOIN `project.dataset.target_table` t
+    ON s.business_key = t.business_key
+WHERE t.business_key IS NULL;
+
+Note: These queries assume the business key is non-NULL and unique where required. If it is not unique, validate cardinality before joining.
+
+⸻
+
+15. Practical Exercises
+
+Use the employees and departments tables from this lesson.
+
+1. Display employee names with their department names using INNER JOIN.
+2. Display all employees, including employees without a department.
+3. Display all departments, including departments without employees.
+4. Find employees without a valid department.
+5. Find departments without employees.
+6. Perform a FULL OUTER JOIN between employees and departments.
+7. Explain the difference between INNER JOIN and LEFT JOIN.
+8. Write a SELF JOIN to display employee and manager names.
+9. Explain CROSS JOIN with an example.
+10. Compare two datasets and identify records missing from the target.
+
+⸻
+
+16. Interview Questions and Answers
+
+Q1. What is a JOIN?
+
+A JOIN combines records from multiple tables based on a related column or condition.
+
+Q2. What is the difference between INNER JOIN and LEFT JOIN?
+
+INNER JOIN returns matching records only. LEFT JOIN preserves all records from the left table.
+
+Q3. What is a FULL OUTER JOIN?
+
+It returns matching and unmatched records from both tables.
+
+Q4. What is a CROSS JOIN?
+
+It returns the Cartesian product of two tables.
+
+Q5. What is a SELF JOIN?
+
+It joins a table with itself, often used for hierarchical relationships.
+
+Q6. Can a JOIN produce duplicate records?
+
+Yes. If the join key has multiple matching rows, the output can contain multiple rows for a single left-side record.
+
+Q7. What happens when the join key contains NULL?
+
+A normal equality join does not match NULL to NULL.
+
+Q8. How do you find records present in source but missing in target?
+
+Use LEFT JOIN and filter for NULL on the target-side key, or use NOT EXISTS.
+
+Q9. What is the difference between JOIN and UNION?
+
+JOIN combines columns based on a relationship; UNION combines rows from compatible query results.
+
+Q10. Which JOIN would you use for source-to-target reconciliation?
+
+FULL OUTER JOIN can identify matches and unmatched records from both sides. LEFT JOIN is useful when checking one direction.
+
+Q11. What is a many-to-many join?
+
+A join where a row from one table can match multiple rows in the other table, potentially multiplying output rows.
+
+Q12. How can you avoid incorrect row multiplication?
+
+Validate key uniqueness, understand join cardinality, aggregate or deduplicate where appropriate, and compare row counts before and after joining.
+
+Q13. Does LEFT JOIN followed by a WHERE condition on the right table always behave like a LEFT JOIN?
+
+No. A condition that rejects NULL right-side values can effectively turn it into an INNER JOIN.
+
+Example:
+
+SELECT *
+FROM employees e
+LEFT JOIN departments d
+    ON e.department_id = d.department_id
+WHERE d.department_name = 'Engineering';
+
+This excludes unmatched employees.
+
+Q14. How do you optimize JOINs in BigQuery?
+
+* Select only required columns.
+* Filter data before joining when appropriate.
+* Use suitable partition filters.
+* Consider clustering on frequently used join keys.
+* Avoid unnecessary CROSS JOINs.
+* Check for duplicate join keys and data skew.
+* Review the query execution plan and bytes processed.
+
+⸻
+
+17. Day 5 Completion Checklist
+
+* [ ]	Understand INNER JOIN
+* [ ]	Understand LEFT JOIN
+* [ ]	Understand RIGHT JOIN
+* [ ]	Understand FULL OUTER JOIN
+* [ ]	Understand CROSS JOIN
+* [ ]	Understand SELF JOIN
+* [ ]	Understand JOIN vs UNION
+* [ ]	Practice multiple table joins
+* [ ]	Practice source-to-target reconciliation
+* [ ]	Solve all practical exercises
+* [ ]	Review interview questions
+
+⸻
+
+18. Next Topic – Day 6
+
+Advanced SQL Joins and Subqueries
+
+* Multiple join conditions
+* Non-equi joins
+* Subqueries
+* Correlated subqueries
+* EXISTS and NOT EXISTS
+* IN vs EXISTS
+* Anti joins and semi joins
+* Real-world BigQuery scenarios
+
+Target: Become comfortable writing SQL queries that combine datasets and solve real-world data engineering problems.
